@@ -1,0 +1,131 @@
+erDiagram
+    %% Core Active Tables (Used in Frontend)
+    CUSTOMERS {
+        uuid id PK
+        string name
+        string contact_person
+        string phone
+        string email UK
+        string address
+        string city
+        enum priority
+        timestamp created_at
+    }
+
+    PROJECTS {
+        uuid id PK
+        uuid customer_id FK
+        string project_name
+        text description
+        date start_date
+        date expected_completion_date
+        date actual_completion_date
+        enum status
+        timestamp created_at
+    }
+
+    PRODUCTS {
+        uuid id PK
+        uuid project_id FK
+        string product_name
+        enum signage_type
+        int quantity
+        string dimensions
+        enum manufacturing_status
+        timestamp created_at
+    }
+
+    MATERIALS {
+        uuid id PK
+        string material_name
+        string unit
+        decimal unit_cost
+        timestamp created_at
+    }
+
+    BILL_OF_MATERIALS {
+        uuid id PK
+        uuid product_id FK
+        uuid material_id FK
+        decimal quantity_required
+        decimal total_cost
+    }
+
+    MANUFACTURING_BATCHES {
+        uuid id PK
+        uuid product_id FK
+        string batch_code UK
+        timestamp started_at
+        timestamp completed_at
+        enum status
+    }
+
+    QUALITY_CHECKS {
+        uuid id PK
+        uuid batch_id FK
+        timestamp inspection_date
+        enum result
+        text remarks
+    }
+
+    WAREHOUSES {
+        uuid id PK
+        string warehouse_name
+        string location
+    }
+
+    INVENTORY {
+        uuid id PK
+        uuid product_id FK
+        uuid warehouse_id FK
+        int available_quantity
+        int allocated_quantity
+        timestamp last_updated
+    }
+
+    INSTALLATIONS {
+        uuid id PK
+        uuid project_id FK
+        uuid product_id FK
+        uuid customer_id FK
+        string site_address
+        date scheduled_date
+        date actual_completion_date
+        enum status
+        timestamp created_at
+    }
+
+    INSTALLATION_LOGS {
+        uuid id PK
+        uuid installation_id FK
+        enum log_type
+        text message
+        string image_url
+        timestamp created_at
+    }
+
+    MAINTENANCE_REQUESTS {
+        uuid id PK
+        uuid installation_id FK
+        text issue_description
+        enum priority
+        enum status
+        timestamp reported_at
+        timestamp resolved_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    %% Key Relationships (Active in Frontend)
+    CUSTOMERS ||--o{ PROJECTS : "has"
+    PROJECTS ||--o{ PRODUCTS : "contains"
+    PRODUCTS ||--o{ BILL_OF_MATERIALS : "requires"
+    PRODUCTS ||--o{ MANUFACTURING_BATCHES : "produced_in"
+    MANUFACTURING_BATCHES ||--o{ QUALITY_CHECKS : "checked_by"
+    PRODUCTS ||--o{ INVENTORY : "tracked_in"
+    INVENTORY ||--o{ WAREHOUSES : "stored_in"
+    PROJECTS ||--o{ INSTALLATIONS : "includes"
+    CUSTOMERS ||--o{ INSTALLATIONS : "owns"
+    PRODUCTS ||--o{ INSTALLATIONS : "installed_as"
+    INSTALLATIONS ||--o{ INSTALLATION_LOGS : "logged_in"
+    INSTALLATIONS ||--o{ MAINTENANCE_REQUESTS : "maintained_by"

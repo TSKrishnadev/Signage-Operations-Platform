@@ -1,0 +1,455 @@
+// Database Schema for Signage Operations Platform
+// DBML format for dbdiagram.io
+// Docs: https://dbml.dbdiagram.io/docs
+
+Table customers {
+  id uuid [primary key]
+  name varchar [not null]
+  contact_person varchar
+  phone varchar
+  email varchar [unique, not null]
+  address varchar
+  city varchar
+  priority varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table projects {
+  id uuid [primary key]
+  customer_id uuid [not null]
+  project_name varchar [not null]
+  description text
+  start_date date
+  expected_completion_date date
+  actual_completion_date date
+  status varchar
+  budget decimal(12,2)
+  actual_cost decimal(12,2)
+  project_manager_id uuid
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table products {
+  id uuid [primary key]
+  project_id uuid [not null]
+  product_name varchar [not null]
+  product_code varchar [unique]
+  signage_type varchar
+  quantity integer
+  dimensions varchar
+  weight decimal(8,2)
+  specifications text
+  manufacturing_status varchar
+  unit_cost decimal(10,2)
+  total_cost decimal(12,2)
+  estimated_hours integer
+  actual_hours integer
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table materials {
+  id uuid [primary key]
+  material_name varchar [not null]
+  material_code varchar [unique]
+  description text
+  unit varchar [not null]
+  unit_cost decimal(10,2)
+  supplier_id uuid
+  min_stock_level integer
+  max_stock_level integer
+  lead_time_days integer
+  storage_requirements text
+  safety_data text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table suppliers {
+  id uuid [primary key]
+  supplier_name varchar [not null]
+  contact_person varchar
+  phone varchar
+  email varchar [unique]
+  address varchar
+  city varchar
+  state varchar
+  country varchar
+  postal_code varchar
+  payment_terms varchar
+  rating integer
+  notes text
+  is_active boolean
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table bill_of_materials {
+  id uuid [primary key]
+  product_id uuid [not null]
+  material_id uuid [not null]
+  quantity_required decimal(10,2) [not null]
+  waste_percentage decimal(5,2)
+  unit_cost decimal(10,2)
+  total_cost decimal(12,2)
+  alternative_material_id uuid
+  notes text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table manufacturing_batches {
+  id uuid [primary key]
+  product_id uuid [not null]
+  batch_code varchar [unique]
+  quantity_produced integer
+  quantity_defective integer
+  started_at timestamp
+  completed_at timestamp
+  estimated_completion timestamp
+  status varchar
+  production_line_id uuid
+  supervisor_id uuid
+  notes text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table quality_checks {
+  id uuid [primary key]
+  batch_id uuid [not null]
+  inspection_date timestamp
+  inspector_id uuid
+  result varchar
+  score decimal(5,2)
+  defects_found integer
+  defect_details text
+  rework_required boolean
+  rework_notes text
+  final_result varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table warehouses {
+  id uuid [primary key]
+  warehouse_name varchar [not null]
+  location varchar
+  address varchar
+  city varchar
+  state varchar
+  postal_code varchar
+  country varchar
+  manager_id uuid
+  capacity decimal(10,2)
+  temperature_range varchar
+  humidity_range varchar
+  security_level varchar
+  is_active boolean
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table inventory {
+  id uuid [primary key]
+  product_id uuid [not null]
+  warehouse_id uuid [not null]
+  available_quantity integer
+  allocated_quantity integer
+  reserved_quantity integer
+  min_stock_level integer
+  max_stock_level integer
+  reorder_point integer
+  unit_cost decimal(10,2)
+  total_value decimal(12,2)
+  last_updated timestamp
+  updated_by uuid
+  created_at timestamp
+}
+
+Table inventory_movements {
+  id uuid [primary key]
+  inventory_id uuid [not null]
+  movement_type varchar
+  quantity integer [not null]
+  reference_type varchar
+  reference_id uuid
+  from_warehouse_id uuid
+  to_warehouse_id uuid
+  reason text
+  performed_by uuid
+  approved_by uuid
+  unit_cost decimal(10,2)
+  total_cost decimal(12,2)
+  created_at timestamp
+}
+
+Table installations {
+  id uuid [primary key]
+  project_id uuid [not null]
+  product_id uuid [not null]
+  customer_id uuid [not null]
+  site_name varchar
+  site_address varchar [not null]
+  site_contact varchar
+  site_phone varchar
+  site_email varchar
+  coordinates text
+  access_requirements text
+  scheduled_date date
+  scheduled_time time
+  estimated_duration integer
+  actual_start_time timestamp
+  actual_completion_time timestamp
+  status varchar
+  installation_team_id uuid
+  team_lead_id uuid
+  notes text
+  weather_conditions text
+  customer_signoff boolean
+  signoff_date timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table installation_logs {
+  id uuid [primary key]
+  installation_id uuid [not null]
+  log_type varchar
+  message text
+  image_url varchar
+  file_url varchar
+  logged_by uuid
+  timestamp timestamp
+  is_issue boolean
+  resolved boolean
+  resolution_notes text
+}
+
+Table maintenance_requests {
+  id uuid [primary key]
+  installation_id uuid [not null]
+  request_number varchar [unique]
+  issue_description text [not null]
+  priority varchar
+  status varchar
+  reported_by uuid
+  assigned_to uuid
+  work_order_id uuid
+  reported_at timestamp
+  resolved_at timestamp
+  estimated_resolution timestamp
+  actual_resolution timestamp
+  resolution_description text
+  customer_satisfaction integer
+  cost decimal(10,2)
+  warranty_coverage boolean
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table maintenance_contracts {
+  id uuid [primary key]
+  customer_id uuid [not null]
+  contract_name varchar [not null]
+  contract_number varchar [unique]
+  start_date date [not null]
+  end_date date [not null]
+  contract_type varchar
+  coverage_details text
+  service_level varchar
+  response_time_hours integer
+  annual_cost decimal(12,2)
+  billing_frequency varchar
+  auto_renewal boolean
+  renewal_terms text
+  status varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table work_orders {
+  id uuid [primary key]
+  work_order_number varchar [unique]
+  title varchar [not null]
+  description text
+  related_entity varchar
+  related_id uuid
+  priority varchar
+  status varchar
+  assigned_to uuid
+  created_by uuid
+  estimated_hours integer
+  actual_hours integer
+  estimated_cost decimal(10,2)
+  actual_cost decimal(10,2)
+  materials_needed text
+  tools_needed text
+  safety_requirements text
+  due_date timestamp
+  completed_at timestamp
+  completion_notes text
+  quality_rating integer
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table schedules {
+  id uuid [primary key]
+  work_order_id uuid [not null]
+  employee_id uuid
+  planned_date date
+  planned_start_time time
+  planned_end_time time
+  actual_date date
+  actual_start_time timestamp
+  actual_end_time timestamp
+  status varchar
+  notes text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table invoices {
+  id uuid [primary key]
+  project_id uuid [not null]
+  invoice_number varchar [unique, not null]
+  invoice_date date
+  due_date date
+  subtotal decimal(12,2) [not null]
+  tax_rate decimal(5,4)
+  tax_amount decimal(12,2)
+  total_amount decimal(12,2) [not null]
+  status varchar
+  payment_terms varchar
+  notes text
+  sent_date timestamp
+  paid_date timestamp
+  created_by uuid
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table payments {
+  id uuid [primary key]
+  invoice_id uuid [not null]
+  payment_number varchar [unique]
+  payment_date timestamp
+  amount decimal(12,2) [not null]
+  payment_method varchar
+  transaction_id varchar
+  status varchar
+  notes text
+  processed_by uuid
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table documents {
+  id uuid [primary key]
+  related_entity varchar [not null]
+  related_id uuid [not null]
+  file_name varchar
+  file_type varchar [not null]
+  file_size integer
+  file_url varchar [not null]
+  thumbnail_url varchar
+  description text
+  is_public boolean
+  uploaded_by uuid
+  uploaded_at timestamp
+  expires_at timestamp
+}
+
+Table notifications {
+  id uuid [primary key]
+  user_id uuid
+  message text [not null]
+  entity_type varchar
+  entity_id uuid
+  notification_type varchar
+  priority varchar
+  is_read boolean
+  action_url varchar
+  action_text varchar
+  expires_at timestamp
+  created_at timestamp
+  read_at timestamp
+}
+
+Table audit_logs {
+  id uuid [primary key]
+  user_id uuid
+  entity_type varchar [not null]
+  entity_id uuid [not null]
+  action varchar [not null]
+  old_values text
+  new_values text
+  ip_address varchar
+  user_agent text
+  created_at timestamp
+}
+
+Table settings {
+  id uuid [primary key]
+  key varchar [unique, not null]
+  value text
+  description text
+  data_type varchar
+  is_public boolean
+  updated_by uuid
+  updated_at timestamp
+  created_at timestamp
+}
+
+// Relationships
+Ref: projects.customer_id > customers.id // many-to-one
+Ref: products.project_id > projects.id // many-to-one
+Ref: bill_of_materials.product_id > products.id // many-to-one
+Ref: bill_of_materials.material_id > materials.id // many-to-one
+Ref: bill_of_materials.alternative_material_id > materials.id // many-to-one
+Ref: manufacturing_batches.product_id > products.id // many-to-one
+Ref: quality_checks.batch_id > manufacturing_batches.id // many-to-one
+Ref: inventory.product_id > products.id // many-to-one
+Ref: inventory.warehouse_id > warehouses.id // many-to-one
+Ref: inventory_movements.inventory_id > inventory.id // many-to-one
+Ref: inventory_movements.from_warehouse_id > warehouses.id // many-to-one
+Ref: inventory_movements.to_warehouse_id > warehouses.id // many-to-one
+Ref: installations.project_id > projects.id // many-to-one
+Ref: installations.product_id > products.id // many-to-one
+Ref: installations.customer_id > customers.id // many-to-one
+Ref: installation_logs.installation_id > installations.id // many-to-one
+Ref: maintenance_requests.installation_id > installations.id // many-to-one
+Ref: maintenance_requests.work_order_id > work_orders.id // many-to-one
+Ref: maintenance_contracts.customer_id > customers.id // many-to-one
+Ref: schedules.work_order_id > work_orders.id // many-to-one
+Ref: invoices.project_id > projects.id // many-to-one
+Ref: payments.invoice_id > invoices.id // many-to-one
+Ref: materials.supplier_id > suppliers.id // many-to-one
+
+// Sample data for testing
+Records customers(id, name, email, priority) {
+  1, 'Acme Corporation', 'contact@acme.com', 'high'
+  2, 'Tech Solutions Inc', 'info@techsolutions.com', 'medium'
+  3, 'Global Signs LLC', 'admin@globalsigns.com', 'low'
+}
+
+Records projects(id, project_name, customer_id, status) {
+  1, 'Downtown Billboard Project', 1, 'in_progress'
+  2, 'Office Building Signs', 2, 'planning'
+  3, 'Retail Store Signage', 3, 'completed'
+}
+
+Records products(id, product_name, project_id, signage_type, manufacturing_status) {
+  1, 'Main Billboard', 1, 'led', 'in_production'
+  2, 'Office Directory', 2, 'acrylic', 'pending'
+  3, 'Store Front Sign', 3, 'vinyl', 'completed'
+}
+
+Records materials(id, material_name, unit, unit_cost) {
+  1, 'LED Panels', 'pieces', 150.00
+  2, 'Acrylic Sheets', 'sheets', 45.50
+  3, 'Vinyl Film', 'rolls', 25.75
+}

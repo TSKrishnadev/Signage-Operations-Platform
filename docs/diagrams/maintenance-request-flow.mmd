@@ -1,0 +1,35 @@
+stateDiagram-v2
+    [*] --> Reported: Customer Reports Issue
+    Reported --> Assigned: Work Order Created
+    Assigned --> InProgress: Technician Assigned
+    InProgress --> Resolved: Issue Fixed
+    InProgress --> OnHold: Parts Required
+    OnHold --> InProgress: Parts Available
+    Resolved --> Closed: Customer Confirms
+    Resolved --> Reopened: Issue Recurs
+    Reopened --> Assigned: New Investigation
+    
+    note right of Reported
+        Create maintenance request
+        Notify maintenance team
+        Check warranty status
+    end note
+    
+    note right of Assigned
+        Create work order
+        Schedule technician
+        Order parts if needed
+    end note
+    
+    note right of InProgress
+        Track technician location
+        Log progress updates
+        Upload photos/documents
+    end note
+    
+    note right of Resolved
+        Quality check
+        Customer confirmation
+        Update inventory
+        Generate invoice
+    end note

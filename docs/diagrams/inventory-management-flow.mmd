@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph "Inbound Flow"
+        RECEIVE[Receive Materials]
+        INSPECT[Quality Inspection]
+        STOCK[Update Stock]
+        NOTIFY[Low Stock Alerts]
+    end
+    
+    subgraph "Outbound Flow"
+        ALLOCATE[Allocate to Batch]
+        TRANSFER[Transfer to Production]
+        CONSUME[Consume in Manufacturing]
+        UPDATE[Update Inventory]
+    end
+    
+    subgraph "Tracking"
+        REALTIME[Real-time Tracking]
+        AUDIT[Audit Trail]
+        REPORTS[Inventory Reports]
+        FORECAST[Demand Forecasting]
+    end
+    
+    RECEIVE --> INSPECT
+    INSPECT --> STOCK
+    STOCK --> NOTIFY
+    STOCK --> ALLOCATE
+    ALLOCATE --> TRANSFER
+    TRANSFER --> CONSUME
+    CONSUME --> UPDATE
+    UPDATE --> REALTIME
+    REALTIME --> AUDIT
+    AUDIT --> REPORTS
+    REPORTS --> FORECAST

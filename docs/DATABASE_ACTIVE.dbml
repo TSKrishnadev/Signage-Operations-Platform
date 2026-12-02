@@ -1,0 +1,203 @@
+// Active Database Schema for Signage Operations Platform
+// Only tables used in frontend
+// DBML format for dbdiagram.io
+
+Table users {
+  id uuid [primary key]
+  email varchar [unique, not null]
+  password_hash varchar [not null]
+  full_name varchar
+  role varchar
+  is_active boolean
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table customers {
+  id uuid [primary key]
+  name varchar [not null]
+  contact_person varchar
+  phone varchar
+  email varchar [unique, not null]
+  address varchar
+  city varchar
+  priority varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table projects {
+  id uuid [primary key]
+  customer_id uuid [not null]
+  project_manager_id uuid
+  project_name varchar [not null]
+  description text
+  start_date date
+  expected_completion_date date
+  actual_completion_date date
+  status varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table products {
+  id uuid [primary key]
+  project_id uuid [not null]
+  product_name varchar [not null]
+  signage_type varchar
+  quantity integer
+  dimensions varchar
+  manufacturing_status varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table materials {
+  id uuid [primary key]
+  material_name varchar [not null]
+  unit varchar [not null]
+  unit_cost decimal(10,2)
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table bill_of_materials {
+  id uuid [primary key]
+  product_id uuid [not null]
+  material_id uuid [not null]
+  quantity_required decimal(10,2) [not null]
+  total_cost decimal(12,2)
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table manufacturing_batches {
+  id uuid [primary key]
+  product_id uuid [not null]
+  batch_code varchar [unique]
+  started_at timestamp
+  completed_at timestamp
+  status varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table quality_checks {
+  id uuid [primary key]
+  batch_id uuid [not null]
+  inspection_date timestamp
+  result varchar
+  remarks text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table warehouses {
+  id uuid [primary key]
+  warehouse_name varchar [not null]
+  location varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table inventory {
+  id uuid [primary key]
+  product_id uuid [not null]
+  warehouse_id uuid [not null]
+  available_quantity integer
+  allocated_quantity integer
+  last_updated timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table installations {
+  id uuid [primary key]
+  project_id uuid [not null]
+  product_id uuid [not null]
+  customer_id uuid [not null]
+  site_address varchar [not null]
+  scheduled_date date
+  actual_completion_date date
+  status varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table installation_logs {
+  id uuid [primary key]
+  installation_id uuid [not null]
+  log_type varchar
+  message text
+  image_url varchar
+  timestamp timestamp
+  created_at timestamp
+}
+
+Table maintenance_requests {
+  id uuid [primary key]
+  installation_id uuid [not null]
+  assigned_to uuid
+  reported_by uuid
+  issue_description text [not null]
+  priority varchar
+  status varchar
+  reported_at timestamp
+  resolved_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Relationships
+Ref: users.id > projects.project_manager_id // one-to-one (optional)
+Ref: projects.customer_id > customers.id // many-to-one
+Ref: products.project_id > projects.id // many-to-one
+Ref: bill_of_materials.product_id > products.id // many-to-one
+Ref: bill_of_materials.material_id > materials.id // many-to-one
+Ref: manufacturing_batches.product_id > products.id // many-to-one
+Ref: quality_checks.batch_id > manufacturing_batches.id // many-to-one
+Ref: inventory.product_id > products.id // many-to-one
+Ref: inventory.warehouse_id > warehouses.id // many-to-one
+Ref: installations.project_id > projects.id // many-to-one
+Ref: installations.product_id > products.id // many-to-one
+Ref: installations.customer_id > customers.id // many-to-one
+Ref: installation_logs.installation_id > installations.id // many-to-one
+Ref: maintenance_requests.installation_id > installations.id // many-to-one
+Ref: maintenance_requests.assigned_to > users.id // many-to-one
+Ref: maintenance_requests.reported_by > users.id // many-to-one
+
+// Sample data
+Records users(id, email, full_name, role, is_active) {
+  1, 'admin@signage.com', 'Admin User', 'admin', true
+  2, 'sarah@signage.com', 'Sarah Chen', 'project_manager', true
+  3, 'mike@signage.com', 'Mike Rodriguez', 'manufacturing', true
+}
+
+Records customers(id, name, email, priority) {
+  1, 'Acme Corporation', 'contact@acme.com', 'high'
+  2, 'Tech Solutions Inc', 'info@techsolutions.com', 'medium'
+}
+
+Records projects(id, project_name, customer_id, project_manager_id, status) {
+  1, 'Downtown Billboard Project', 1, 1, 'in_progress'
+  2, 'Office Building Signs', 2, 2, 'planning'
+}
+
+Records products(id, product_name, project_id, signage_type, manufacturing_status) {
+  1, 'Main Billboard', 1, 'led', 'in_production'
+  2, 'Office Directory', 2, 'acrylic', 'pending'
+}
+
+Records installations(id, project_id, product_id, customer_id, site_address, status) {
+  1, 1, 1, 1, '123 Main St, Downtown', 'scheduled'
+}
+
+Records materials(id, material_name, unit, unit_cost) {
+  1, 'LED Panels', 'pieces', 150.00
+  2, 'Acrylic Sheets', 'sheets', 45.50
+}
+
+Records maintenance_requests(id, installation_id, assigned_to, reported_by, issue_description, status) {
+  1, 1, 3, 2, 'LED display flickering', 'open'
+  2, 1, 3, 2, 'Mounting hardware loose', 'in_progress'
+}

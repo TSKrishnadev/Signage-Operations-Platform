@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant Coord as Coordinator
+    participant Tech as Technician
+    participant UI as Frontend
+    participant API as API Layer
+    participant DB as Database
+    participant GPS as GPS Service
+    
+    Coord->>UI: Schedule Installation
+    UI->>API: POST /api/installations
+    API->>DB: INSERT installations
+    API-->>UI: Installation Scheduled
+    
+    Tech->>UI: View Daily Schedule
+    UI->>API: GET /api/installations
+    API->>DB: SELECT installations
+    DB-->>API: Installation List
+    API-->>UI: Schedule Data
+    
+    Tech->>UI: Start Installation
+    UI->>API: PUT /api/installations/:id
+    API->>DB: UPDATE status = 'in_progress'
+    API->>GPS: Track Location
+    
+    Tech->>UI: Add Installation Log
+    UI->>API: POST /api/installation-logs
+    API->>DB: INSERT installation_logs
+    
+    Tech->>UI: Upload Photos
+    UI->>API: POST /api/documents
+    API->>DB: INSERT documents
+    
+    Tech->>UI: Complete Installation
+    UI->>API: PUT /api/installations/:id
+    API->>DB: UPDATE status = 'completed'
+    API->>Notify: Installation Complete
+    API-->>UI: Success

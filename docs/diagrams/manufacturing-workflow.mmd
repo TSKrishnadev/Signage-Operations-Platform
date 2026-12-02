@@ -1,0 +1,25 @@
+flowchart TD
+    START[Product Created] --> CHECK{Materials Available?}
+    CHECK -->|No| ORDER[Order Materials]
+    CHECK -->|Yes| BATCH[Create Manufacturing Batch]
+    ORDER --> BATCH
+    BATCH --> PROD[Start Production]
+    PROD --> QUALITY[Quality Check]
+    QUALITY --> PASS{Passed?}
+    PASS -->|No| REWORK[Re-work/Repair]
+    PASS -->|Yes| INVENTORY[Update Inventory]
+    REWORK --> QUALITY
+    INVENTORY --> INSTALL[Schedule Installation]
+    INSTALL --> COMPLETE[Installation Complete]
+    
+    subgraph "Notifications"
+        NOTIFY1[Low Stock Alert]
+        NOTIFY2[Production Started]
+        NOTIFY3[Quality Check Required]
+        NOTIFY4[Ready for Installation]
+    end
+    
+    ORDER --> NOTIFY1
+    PROD --> NOTIFY2
+    QUALITY --> NOTIFY3
+    INVENTORY --> NOTIFY4

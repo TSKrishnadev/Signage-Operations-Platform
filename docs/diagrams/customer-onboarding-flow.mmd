@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Sales as Sales Rep
+    participant UI as Frontend
+    participant API as API Layer
+    participant DB as Database
+    participant Email as Email Service
+    
+    Sales->>UI: Create New Customer
+    UI->>API: POST /api/customers
+    API->>DB: INSERT customers
+    DB-->>API: Customer ID
+    API->>Email: Send Welcome Email
+    API-->>UI: Success Response
+    UI-->>Sales: Customer Created

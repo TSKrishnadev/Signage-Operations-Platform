@@ -1,0 +1,28 @@
+graph LR
+    subgraph "Client Side"
+        UI[React Components]
+        CACHE[Local Cache]
+        WEBSOCKET[WebSocket Client]
+    end
+    
+    subgraph "Server Side"
+        API[API Server]
+        SUPABASE[Supabase Realtime]
+        QUEUE[Message Queue]
+    end
+    
+    subgraph "Database"
+        POSTGRES[(PostgreSQL)]
+        TRIGGERS[Database Triggers]
+    end
+    
+    UI --> CACHE
+    CACHE --> WEBSOCKET
+    WEBSOCKET --> SUPABASE
+    SUPABASE --> QUEUE
+    QUEUE --> API
+    API --> POSTGRES
+    POSTGRES --> TRIGGERS
+    TRIGGERS --> SUPABASE
+    SUPABASE --> WEBSOCKET
+    WEBSOCKET --> UI

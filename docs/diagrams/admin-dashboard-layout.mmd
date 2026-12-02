@@ -1,0 +1,26 @@
+graph TB
+    subgraph "Admin Dashboard Layout"
+        HEADER[Admin Header<br/>System Status | Quick Actions | User Menu]
+        NAV[Admin Navigation<br/>Dashboard | Users | Security | Config | Monitoring | Backup | Integrations]
+        
+        subgraph "Main Content"
+            KPI1[System Health: ● Healthy]
+            KPI2[Database: 95% Uptime]
+            KPI3[API: 120ms Avg]
+            KPI4[Storage: 67% Used]
+            
+            METRICS[Active Users: 142 | Login Rate: 98% | Error Rate: 0.1%]
+            CPU[CPU: 45% | Memory: 62% | Disk I/O: Normal]
+            
+            EVENTS[Recent System Events<br/>14:32 - User login spike detected<br/>14:15 - Database backup completed<br/>13:45 - Security patch applied]
+        end
+    end
+    
+    HEADER --> NAV
+    NAV --> KPI1
+    KPI1 --> KPI2
+    KPI2 --> KPI3
+    KPI3 --> KPI4
+    KPI4 --> METRICS
+    METRICS --> CPU
+    CPU --> EVENTS

@@ -1,0 +1,38 @@
+graph TB
+    subgraph "Frontend Layer"
+        UI[React/Next.js UI]
+        AUTH[Authentication Context]
+        STATE[State Management]
+    end
+    
+    subgraph "API Layer"
+        API[API Functions]
+        VALIDATION[Data Validation]
+        ERROR[Error Handling]
+    end
+    
+    subgraph "Database Layer"
+        SUPABASE[(Supabase PostgreSQL)]
+        RLS[Row Level Security]
+        CACHE[Query Cache]
+    end
+    
+    subgraph "External Services"
+        EMAIL[Email Service]
+        FILES[File Storage]
+        WEBHOOKS[Webhooks]
+    end
+    
+    UI --> AUTH
+    AUTH --> API
+    UI --> STATE
+    STATE --> API
+    API --> VALIDATION
+    VALIDATION --> SUPABASE
+    SUPABASE --> RLS
+    API --> ERROR
+    ERROR --> UI
+    SUPABASE --> CACHE
+    API --> EMAIL
+    API --> FILES
+    API --> WEBHOOKS

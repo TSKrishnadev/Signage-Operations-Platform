@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant PM as Project Manager
+    participant Finance as Finance Team
+    participant UI as Frontend
+    participant API as API Layer
+    participant DB as Database
+    participant Payment as Payment Gateway
+    
+    PM->>UI: Create Invoice
+    UI->>API: POST /api/invoices
+    API->>DB: INSERT invoices
+    API-->>UI: Invoice Created
+    
+    Finance->>UI: View Invoice
+    UI->>API: GET /api/invoices
+    API->>DB: SELECT invoices
+    DB-->>API: Invoice Data
+    API-->>UI: Invoice Details
+    
+    Finance->>UI: Send Invoice
+    UI->>API: PUT /api/invoices/:id
+    API->>DB: UPDATE status = 'sent'
+    API->>Email: Send Invoice Email
+    
+    Customer->>Payment: Make Payment
+    Payment->>API: Payment Webhook
+    API->>DB: INSERT payments
+    API->>DB: UPDATE invoice status
+    API->>Email: Payment Confirmation
+    API->>Notify: Payment Received
